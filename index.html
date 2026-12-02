@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>بازی چراغ‌های دیجیتال</title>
+<style>
+:root{
+  --bg:#f4f1ff;--ink:#252044;--muted:#6d6885;--purple:#7357c8;--pink:#f08ab5;
+  --panel:#fff;--line:#e6e0f5;--off:#263347;--on:#ffcf4a;--good:#21875b;--bad:#d95757;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Tahoma,Arial,sans-serif;background:linear-gradient(145deg,#f3efff,#fff7fb);color:var(--ink);min-height:100vh}
+main{width:min(980px,100%);margin:auto;padding:20px}
+header{text-align:center;padding:18px 10px 12px}
+h1{font-size:clamp(25px,5vw,38px);margin:0 0 8px;color:#553ca4}
+header p{margin:0;color:var(--muted);font-size:15px}
+.tabs{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:18px 0}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;padding:12px 20px;font-weight:bold}
+.tab{background:#e8e1fa;color:#59469a}
+.tab.active{background:var(--purple);color:white;box-shadow:0 5px 14px #7357c833}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:clamp(16px,3vw,28px);box-shadow:0 10px 30px #4e39820d}
+.hidden{display:none!important}
+.lesson-top,.practice-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.pill{background:#f1edfc;color:#604aa6;padding:8px 13px;border-radius:99px;font-size:13px;font-weight:bold}
+.lesson-layout{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:center;margin-top:18px}
+.digit-card{background:#171f30;border-radius:22px;padding:22px;display:grid;place-items:center;min-height:270px}
+.display-wrap{width:180px;height:260px;position:relative}
+.seg{position:absolute;background:var(--off);border-radius:9px;opacity:.95;transition:.18s;touch-action:manipulation}
+.seg.lit{background:var(--on);box-shadow:0 0 15px #ffcf4a,0 0 32px #ffcf4a77}
+.seg.a,.seg.g,.seg.d{width:100px;height:17px;left:40px;clip-path:polygon(10% 0,90% 0,100% 50%,90% 100%,10% 100%,0 50%)}
+.seg.a{top:5px}.seg.g{top:121px}.seg.d{bottom:5px}
+.seg.f,.seg.b,.seg.e,.seg.c{width:17px;height:105px;clip-path:polygon(0 8%,50% 0,100% 8%,100% 92%,50% 100%,0 92%)}
+.seg.f{top:14px;left:22px}.seg.b{top:14px;right:22px}.seg.e{bottom:14px;left:22px}.seg.c{bottom:14px;right:22px}
+.info h2{margin:0 0 10px;font-size:25px}
+.info p{line-height:2;color:var(--muted);margin:8px 0}
+.big-fa{font-size:60px;font-weight:bold;color:#6348b0;line-height:1}
+.lesson-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px}
+.primary{background:var(--purple);color:white}
+.secondary{background:#eee9fa;color:#59469a}
+.digit-strip{display:flex;gap:7px;flex-wrap:wrap;margin-top:18px;justify-content:center}
+.digit-choice{background:#f4f0ff;color:#59469a;min-width:42px;padding:9px}
+.digit-choice.selected{background:#f8d77e;color:#49370a;outline:2px solid #e8b93f}
+.practice-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:center;margin-top:20px}
+.target{text-align:center;background:#faf8ff;border:1px dashed #d9d0f0;border-radius:20px;padding:22px}
+.target .big-fa{font-size:78px}
+.target p{color:var(--muted);margin:8px 0 0}
+.switches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:15px}
+.switch{display:flex;align-items:center;justify-content:space-between;background:#f6f3fc;border:1px solid var(--line);padding:11px 13px;border-radius:13px;gap:8px}
+.switch span{font-weight:bold}
+.switch button{padding:7px 12px;background:#d9d7e2;color:#555}
+.switch button.on{background:#ffe08a;color:#684800;box-shadow:0 0 12px #ffd65a88}
+.feedback{min-height:34px;text-align:center;font-weight:bold;margin:14px 0 0}
+.feedback.good{color:var(--good)}.feedback.bad{color:var(--bad)}
+.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:15px}
+.progress{height:9px;background:#eeeaf6;border-radius:99px;overflow:hidden;margin:12px 0}
+.progress>div{height:100%;width:0;background:linear-gradient(90deg,#8a70df,#f08ab5);transition:width .25s}
+.small{font-size:13px;color:var(--muted)}
+footer{text-align:center;color:#8a849f;font-size:12px;padding:18px}
+@media(max-width:650px){main{padding:12px}.lesson-layout,.practice-grid{grid-template-columns:1fr}.digit-card{min-height:245px}.display-wrap{transform:scale(.88)}.switches{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>💡 بازی چراغ‌های دیجیتال</h1>
+  <p>اول یاد بگیر، بعد چراغ‌ها را روشن کن و عدد بساز!</p>
+</header>
+<nav class="tabs">
+  <button class="tab active" id="learnTab" onclick="showPage('learn')">📘 آموزش</button>
+  <button class="tab" id="playTab" onclick="showPage('play')">🎮 تمرین</button>
+</nav>
+
+<section class="panel" id="learnPage">
+  <div class="lesson-top"><span class="pill">مرحلهٔ اول: یادگیری</span><span class="small" id="lessonCount">عدد ۰ از ۹</span></div>
+  <div class="lesson-layout">
+    <div class="digit-card"><div class="display-wrap" id="lessonDisplay" aria-label="نمایشگر دیجیتال"></div></div>
+    <div class="info">
+      <div class="big-fa" id="lessonFa">۰</div>
+      <h2 id="lessonName">صفر</h2>
+      <p id="lessonText">برای ساختن این عدد، چراغ‌های مشخص‌شده روشن می‌شوند. به شکل چراغ‌ها دقت کن.</p>
+      <p class="small">چراغ‌های روشن زرد هستند و چراغ‌های خاموش تیره.</p>
+      <div class="lesson-controls">
+        <button class="secondary" onclick="moveLesson(-1)">عدد قبلی</button>
+        <button class="primary" onclick="moveLesson(1)">عدد بعدی ←</button>
+      </div>
+    </div>
+  </div>
+  <div class="digit-strip" id="digitStrip"></div>
+  <div class="actions"><button class="primary" onclick="showPage('play')">رفتن به تمرین 🎯</button></div>
+</section>
+
+<section class="panel hidden" id="playPage">
+  <div class="practice-top"><span class="pill">مرحلهٔ دوم: خودت بساز!</span><span class="small" id="score">امتیاز: ۰</span></div>
+  <div class="progress"><div id="progressBar"></div></div>
+  <div class="practice-grid">
+    <div class="target">
+      <div class="small">این عدد را بساز:</div>
+      <div class="big-fa" id="targetFa">۳</div>
+      <p>با روشن و خاموش کردن چراغ‌ها، شکل دیجیتال آن را کامل کن.</p>
+    </div>
+    <div>
+      <div class="digit-card"><div class="display-wrap" id="playDisplay" aria-label="برای روشن یا خاموش کردن هر چراغ، مستقیماً روی همان خط لمس کن"></div></div>
+      <p class="small" style="text-align:center;margin:10px 0 0">👆 روی خودِ هر خط دیجیتال لمس کن تا روشن یا خاموش شود.</p>
+    </div>
+  </div>
+  <div class="feedback" id="feedback" aria-live="polite">چراغ‌ها را انتخاب کن.</div>
+  <div class="actions">
+    <button class="primary" onclick="checkAnswer()">بررسی پاسخ</button>
+    <button class="secondary" onclick="resetLights()">خاموش کردن همه</button>
+    <button class="secondary" onclick="nextQuestion()">عدد بعدی</button>
+  </div>
+  <p class="small" style="text-align:center;margin-top:14px">راهنمایی: هر چراغ را لمس کن تا روشن یا خاموش شود.</p>
+</section>
+<footer>یادگیری با بازی شیرین‌تر است 🌟</footer>
+</main>
+<script>
+const digits=[
+ {fa:'۰',name:'صفر',segs:['a','b','c','d','e','f']},
+ {fa:'۱',name:'یک',segs:['b','c']},
+ {fa:'۲',name:'دو',segs:['a','b','g','e','d']},
+ {fa:'۳',name:'سه',segs:['a','b','c','d','g']},
+ {fa:'۴',name:'چهار',segs:['f','g','b','c']},
+ {fa:'۵',name:'پنج',segs:['a','f','g','c','d']},
+ {fa:'۶',name:'شش',segs:['a','f','g','e','c','d']},
+ {fa:'۷',name:'هفت',segs:['a','b','c']},
+ {fa:'۸',name:'هشت',segs:['a','b','c','d','e','f','g']},
+ {fa:'۹',name:'نه',segs:['a','b','c','d','f','g']}
+];
+const segmentNames={a:'بالا',b:'بالا راست',c:'پایین راست',d:'پایین',e:'پایین چپ',f:'بالا چپ',g:'وسط'};
+const keys=['a','b','c','d','e','f','g'];
+let lessonIndex=0, targetIndex=3, lights=[], points=0, rounds=0, answered=false;
+function displayMarkup(id){return keys.map(k=>`<div class="seg ${k}" id="${id}-${k}"></div>`).join('')}
+document.getElementById('lessonDisplay').innerHTML=displayMarkup('L');
+document.getElementById('playDisplay').innerHTML=displayMarkup('P');
+keys.forEach(k=>{
+ const seg=document.getElementById('P-'+k);
+ seg.addEventListener('click',()=>toggleSegment(k));
+ seg.addEventListener('keydown',e=>{
+   if(e.key==='Enter'||e.key===' '){e.preventDefault();toggleSegment(k);}
+ });
+});
+function paint(prefix,on){keys.forEach(k=>document.getElementById(prefix+'-'+k).classList.toggle('lit',on.includes(k)))}
+function showLesson(){
+ const d=digits[lessonIndex];document.getElementById('lessonFa').textContent=d.fa;
+ document.getElementById('lessonName').textContent=d.name;
+ document.getElementById('lessonCount').textContent=`عدد ${d.fa} از ۹`;
+ document.getElementById('lessonText').textContent=`برای ساختن عدد ${d.name}، چراغ‌های ${d.segs.map(s=>segmentNames[s]).join('، ')} روشن می‌شوند.`;
+ paint('L',d.segs);
+ document.querySelectorAll('.digit-choice').forEach((b,i)=>b.classList.toggle('selected',i===lessonIndex));
+}
+function makeStrip(){const el=document.getElementById('digitStrip');el.innerHTML='';digits.forEach((d,i)=>{const b=document.createElement('button');b.className='digit-choice';b.textContent=d.fa;b.onclick=()=>{lessonIndex=i;showLesson()};el.appendChild(b)})}
+function moveLesson(n){lessonIndex=(lessonIndex+n+10)%10;showLesson()}
+function showPage(which){
+ const learn=which==='learn';document.getElementById('learnPage').classList.toggle('hidden',!learn);
+ document.getElementById('playPage').classList.toggle('hidden',learn);
+ document.getElementById('learnTab').classList.toggle('active',learn);document.getElementById('playTab').classList.toggle('active',!learn);
+ if(!learn && rounds===0) nextQuestion();
+}
+function updatePracticeDisplay(){
+ const chosen=keys.filter((k,i)=>lights[i]);
+ paint('P',chosen);
+ keys.forEach((k,i)=>{
+   const seg=document.getElementById('P-'+k);
+   seg.setAttribute('role','button');
+   seg.setAttribute('tabindex','0');
+   seg.setAttribute('aria-label','چراغ '+segmentNames[k]+'، '+(lights[i]?'روشن':'خاموش'));
+   seg.style.cursor='pointer';
+ });
+}
+function toggleSegment(k){
+ if(answered)return;
+ const i=keys.indexOf(k);
+ lights[i]=!lights[i];
+ updatePracticeDisplay();
+ document.getElementById('feedback').textContent='خوب است! حالا بقیه چراغ‌ها را هم تنظیم کن.';
+ document.getElementById('feedback').className='feedback';
+}
+function resetLights(){
+ if(answered)return;
+ lights=keys.map(()=>false);
+ updatePracticeDisplay();
+ document.getElementById('feedback').textContent='همه چراغ‌ها خاموش شدند. دوباره تلاش کن!';
+ document.getElementById('feedback').className='feedback';
+}
+function nextQuestion(){
+ targetIndex=Math.floor(Math.random()*10);lights=keys.map(()=>false);answered=false;
+ document.getElementById('targetFa').textContent=digits[targetIndex].fa;
+ document.getElementById('feedback').textContent='چراغ‌ها را انتخاب کن.';document.getElementById('feedback').className='feedback';
+ updatePracticeDisplay();
+ document.getElementById('progressBar').style.width=(rounds%10)*10+'%';
+}
+function checkAnswer(){
+ if(answered)return;
+ const chosen=keys.filter((k,i)=>lights[i]);
+ const correct=digits[targetIndex].segs;
+ const ok=chosen.length===correct.length&&correct.every(k=>chosen.includes(k));
+ const f=document.getElementById('feedback');
+ if(ok){points+=10;rounds++;answered=true;f.textContent='آفرین! درست ساختی 🌟';f.className='feedback good';document.getElementById('score').textContent='امتیاز: '+new Intl.NumberFormat('fa-IR').format(points);document.getElementById('progressBar').style.width=(rounds%10)*10+'%'}
+ else{f.textContent='یک بار دیگر دقت کن؛ بعضی چراغ‌ها اشتباه‌اند. 💪';f.className='feedback bad'}
+}
+makeStrip();showLesson();nextQuestion();
+</script>
+</body>
+</html>
